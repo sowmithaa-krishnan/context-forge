@@ -1,0 +1,25 @@
+{
+  "name": "context-forge-backend",
+  "version": "1.0.0",
+  "description": "Backend for Context Engineering Demo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --max-old-space-size=6144 --expose-gc server.js",
+    "dev": "nodemon --delay 2 --exec \"node --max-old-space-size=6144 --expose-gc\" server.js"
+  },
+  "dependencies": {
+    "@xenova/transformers": "^2.17.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "groq-sdk": "^1.2.1",
+    "multer": "^1.4.5-lts.1",
+    "openai": "^4.47.1",
+    "pdf-parse": "^1.1.1",
+    "uuid": "^14.0.0",
+    "weaviate-client": "^3.1.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

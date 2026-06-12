@@ -1,0 +1,55 @@
+# ContextForge: Conversational RAG Architecture & Workflow
+
+## Overview
+ContextForge is a production-style Conversational RAG (Retrieval-Augmented Generation) application designed to provide precise answers based on uploaded documents with a transparent, visualized engineering pipeline.
+
+## Tech Stack
+- Frontend: React + Vite + Tailwind CSS + Framer Motion
+- Backend: Node.js + Express
+- Vector Database: Weaviate (Local instance)
+- LLM: Groq (Llama 3.3 70B Versatile)
+- Embeddings: Custom local embedding generation service
+
+## The 8-Stage Retrieval Pipeline
+
+### STEP 0: MEMORY DECAY
+To manage token limits and maintain focus, the backend prunes the conversation history.
+- Input: Full history of chat messages.
+- Logic: Takes only the most recent 10 messages (sliding window).
+- Output: Decay statistics (Before vs. After count).
+
+### STEP 1: QUERY REWRITE
+The user's latest query is often ambiguous (e.g., "Tell me more about it"). The LLM rewrites the query into a standalone search term using the decayed history.
+- Goal: Create a context-independent search query.
+
+### STEP 2: RETRIEVAL
+The rewritten query is converted into a vector embedding and sent to Weaviate.
+- Search Type: Semantic Vector Search.
+- Depth: Retrieves the top 10 most similar document chunks.
+
+### STEP 3: CANDIDATE CHUNKS
+The raw results from the vector database. Each chunk contains content metadata like fileName and timestamp.
+
+### STEP 4: RE-RANKING (Second-Stage)
+Vector search can sometimes return chunks that are semantically close but lack relevant keywords.
+- Logic: Simple keyword overlap scoring between the query and the top 10 chunks.
+- Output: Selects the Top 3 "winners" to pass forward.
+
+### STEP 5: CONTEXT COMPRESSION
+Even the top 3 chunks might contain fluff.
+- Logic: Sentence-based extraction. It keeps the first few sentences and any sentences containing query keywords.
+- Output: A highly dense "Compressed Context" string.
+
+### STEP 6: PROMPT CONSTRUCTION
+The system constructs a final prompt for the LLM.
+- Components: System Instructions + Compressed Context + Decayed History + Current Query.
+
+### STEP 7: RESPONSE GENERATION
+The final payload is sent to Groq's Llama 3.3 70B model.
+- Temperature: 0.1 (low temperature for high factual accuracy).
+
+## Key Features
+- PDF/Text Support: Automatic text extraction and chunking (500 chars).
+- Real-time Visualization: The "Context Architecture" sidebar shows every technical step.
+- Persistant Sessions: Chat history and pipeline states are tracked per session.
+- Hybrid Logic: Combines semantic search with keyword-based re-ranking for maximum relevance.
