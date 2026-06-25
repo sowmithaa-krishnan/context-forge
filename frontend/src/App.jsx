@@ -2,16 +2,18 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import UploadZone from './components/UploadZone';
 import ChatBox from './components/ChatBox';
-import Visualizer from './components/Visualizer';
-import { motion, AnimatePresence } from 'framer-motion';
+import AnalyticsDashboard from './components/AnalyticsDashboard';
+import { getOrCreateUserId } from './utils/userId';
 import { Sparkles, Database, Code2, MessageSquare, Plus } from 'lucide-react';
 
 function App() {
   const [sessions, setSessions] = useState([]);
   const [activeSessionId, setActiveSessionId] = useState(null);
   const [pipelineData, setPipelineData] = useState(null);
+  const [lastResult, setLastResult] = useState(null);
   const [dbStatus, setDbStatus] = useState('Checking...');
   const [activeFile, setActiveFile] = useState(null);
+  const [userId] = useState(() => getOrCreateUserId());
   const [isInitializing, setIsInitializing] = useState(true);
 
   useEffect(() => {
@@ -26,7 +28,7 @@ function App() {
       setDbStatus(healthData.status === 'ok' ? 'Connected' : 'Error');
 
       // 2. Fetch Sessions
-      const r = await fetch('/api/sessions');
+      const r = await fetch(`/api/sessions?userId=${encodeURIComponent(userId)}`);
       const data = await r.json();
       setSessions(data);
 
@@ -53,13 +55,18 @@ function App() {
 
   const handleNewChat = async () => {
     try {
-      const r = await fetch('/api/session', { method: 'POST' });
+      const r = await fetch('/api/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId })
+      });
       const newSession = await r.json();
       
       setSessions(prev => [newSession, ...prev]);
       setActiveSessionId(newSession.id);
       localStorage.setItem('context_forge_active_session', newSession.id);
       setPipelineData(null);
+      setLastResult(null);
       return newSession.id;
     } catch (e) {
       console.error("Failed to create session", e);
@@ -70,6 +77,7 @@ function App() {
     setActiveSessionId(id);
     localStorage.setItem('context_forge_active_session', id);
     setPipelineData(null);
+    setLastResult(null);
   };
 
   const handleDeleteSession = async (id) => {
@@ -134,6 +142,7 @@ function App() {
                   if(confirm("Wipe all document data? This won't affect chat sessions.")) {
                     await fetch('/api/clear', { method: 'DELETE' });
                     setPipelineData(null);
+      setLastResult(null);
                   }
                 }}
                 className="text-[10px] font-bold uppercase py-1 px-3 rounded-full border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors"
@@ -151,31 +160,28 @@ function App() {
         <main className="max-w-7xl mx-auto px-6 pt-12 w-full pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-8 flex flex-col gap-8">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeSessionId}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="space-y-8"
-                >
-                  <UploadZone 
-                    activeFile={activeFile}
-                    onUploadComplete={(data) => setActiveFile(data.fileName)} 
-                  />
-                  <ChatBox 
-                    activeSessionId={activeSessionId}
-                    onMessageProcess={setPipelineData} 
-                    activeFile={activeFile} 
-                    onSessionUpdated={() => initializeApp()} // Re-fetch titles
-                  />
-                </motion.div>
-              </AnimatePresence>
+              <UploadZone
+                activeFile={activeFile}
+                onUploadComplete={(data) => setActiveFile(data.fileName)}
+                userId={userId}
+              />
+              <ChatBox
+                activeSessionId={activeSessionId}
+                onMessageProcess={setPipelineData}
+                onResult={setLastResult}
+                activeFile={activeFile}
+                userId={userId}
+                onSessionUpdated={() => initializeApp()}
+              />
             </div>
 
-            <div className="lg:col-span-4">
-              <div className="sticky top-28">
-                <Visualizer pipelineData={pipelineData} />
+            <div className="lg:col-span-4 h-[calc(100vh-140px)]">
+              <div className="sticky top-28 h-full bg-black/20 backdrop-blur-sm border border-white/5 rounded-2xl p-6 overflow-hidden">
+                <AnalyticsDashboard
+                  pipelineData={pipelineData}
+                  sessionId={activeSessionId}
+                  lastResult={lastResult}
+                />
               </div>
             </div>
           </div>
