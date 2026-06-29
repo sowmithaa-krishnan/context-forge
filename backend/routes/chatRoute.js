@@ -4,6 +4,11 @@ const {
   addTraceStep,
   buildTraceStep
 } = require('../services/traceService');
+const {
+  startWorkflow,
+  updateStep,
+  completeWorkflow
+} = require('../services/progressTracker');
 
 console.log('✅ chatRoute.js called');
 
@@ -15,15 +20,23 @@ async function handleChatRequest({ client, groq, body, res }) {
 
   const classificationStartTime = Date.now();
   const traceId = startTrace(sessionId, message);
+  startWorkflow(sessionId, { traceId, initialAgent: 'Orchestrator Agent' });
 
   const emitEvent = (stage, status, startTime, extraData = {}) => {
     if (!res) return;
     const endTime = status === 'completed' ? Date.now() : undefined;
     const duration = status === 'completed' ? (endTime - startTime) : undefined;
-    res.write(`data: ${JSON.stringify({ stage, status, startTime, endTime, duration, ...extraData })}\n\n`);
+    const eventPayload = { stage, status, startTime, endTime, duration, ...extraData };
+
+    res.write(`data: ${JSON.stringify(eventPayload)}\n\n`);
     if (status === 'completed') {
       addTraceStep(sessionId, buildTraceStep(stage, extraData, duration));
     }
+    updateStep(sessionId, stage, status, {
+      ...extraData,
+      agent: stage === 'Query Rewrite' ? 'Memory Agent' : stage === 'Intent Classification' || stage === 'Decision Engine' ? 'Orchestrator Agent' : stage === 'LLM Generation' ? 'Response Agent' : undefined,
+      traceId
+    });
   };
 
   console.log(`\n========== LANGGRAPH RAG PIPELINE ==========`);
@@ -55,6 +68,7 @@ async function handleChatRequest({ client, groq, body, res }) {
       })}\n\n`);
       res.write('data: [DONE]\n\n');
       res.end();
+      completeWorkflow(sessionId, 'completed');
       return;
     }
 
@@ -71,6 +85,7 @@ async function handleChatRequest({ client, groq, body, res }) {
       })}\n\n`);
       res.write('data: [DONE]\n\n');
       res.end();
+      completeWorkflow(sessionId, 'completed');
       return;
     }
 
@@ -87,15 +102,20 @@ async function handleChatRequest({ client, groq, body, res }) {
         sourceAttribution: result.sourceAttribution,
         sourceSummary: result.sourceSummary,
         traceId: result.traceId,
-        pipeline: result.pipeline
+        pipeline: result.pipeline,
+        selectedWorkflow: result.selectedWorkflow,
+        agentExecutions: result.agentExecutions,
+        workflowMetadata: result.workflowMetadata
       }
     })}\n\n`);
     res.write('data: [DONE]\n\n');
     res.end();
+    completeWorkflow(sessionId, 'completed');
 
-    console.log(`========== DONE (LangGraph) ==========\n`);
+    console.log(`========== DONE (LangGraph) \n`);
   } catch (err) {
     console.error('🔥 LANGGRAPH PIPELINE ERROR:', err);
+    completeWorkflow(sessionId, 'failed');
     if (!res.headersSent) {
       res.status(500).json({ error: err.message || 'Pipeline failure' });
     } else {

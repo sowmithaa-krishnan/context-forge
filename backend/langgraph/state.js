@@ -18,7 +18,9 @@ const GraphState = Annotation.Root({
   intent: Annotation({ reducer: (_, b) => b, default: () => null }),
   intentConfidence: Annotation({ reducer: (_, b) => b, default: () => 0 }),
   selectedRoute: Annotation({ reducer: (_, b) => b, default: () => 'DIRECT_LLM' }),
+  selectedWorkflow: Annotation({ reducer: (_, b) => b, default: () => 'general' }),
   classification: Annotation({ reducer: (_, b) => b, default: () => null }),
+  workflowMetadata: Annotation({ reducer: (a, b) => ({ ...a, ...b }), default: () => ({}) }),
 
   // Stage 2: Query Rewrite
   rewrittenQuery: Annotation({ reducer: (_, b) => b, default: () => '' }),
@@ -86,7 +88,14 @@ const GraphState = Annotation.Root({
   sources: Annotation({ reducer: (_, b) => b, default: () => [] }),
   sourceSummary: Annotation({ reducer: (_, b) => b, default: () => null }),
   explainability: Annotation({ reducer: (_, b) => b, default: () => null }),
-  strictDocumentMode: Annotation({ reducer: (_, b) => b, default: () => false })
+  strictDocumentMode: Annotation({ reducer: (_, b) => b, default: () => false }),
+
+  // Multi-agent tracking
+  agentExecutions: Annotation({
+    reducer: (a, b) => [...(a || []), ...(Array.isArray(b) ? b : b ? [b] : [])],
+    default: () => []
+  }),
+  activeAgent: Annotation({ reducer: (_, b) => b, default: () => null })
 });
 
 module.exports = { GraphState };

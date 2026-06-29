@@ -6,9 +6,10 @@ const { buildSourceAttribution, summarizeSources } = require('../../services/sou
 const {
   annotateChunks,
   annotateMemories,
-  buildExplainabilityPayload
+  buildExplainabilityPayload,
+  buildFullPipelineTrace
 } = require('../../services/explainabilityService');
-const { finalizeTrace } = require('../../services/traceService');
+const { finalizeTrace, updateTraceSummary } = require('../../services/traceService');
 const { recordRequest } = require('../../services/monitoringService');
 const TokenBudget = require('../../services/tokenBudgetService');
 
@@ -19,7 +20,8 @@ async function postProcessNode(state) {
     finalMemories, finalHistory, verifiedConfidence, evaluation,
     parallelResult, retrievalPlan, compressionRatio, budgetResult,
     generationTime, verificationDuration, rawFacts, saveResult,
-    summaryMemoryMeta, startTime, confidenceResult: existingConfidence
+    summaryMemoryMeta, startTime, confidenceResult: existingConfidence,
+    client // Task 5: Pass Weaviate client
   } = state;
 
   const confidenceResult = existingConfidence || buildConfidenceFromPipeline({
@@ -33,7 +35,6 @@ async function postProcessNode(state) {
 
   const sourceAttribution = state.sourceAttribution || buildSourceAttribution(finalChunks || [], sessionId);
   const sourceSummary = state.sourceSummary || summarizeSources(sourceAttribution);
-
   const explainability = state.explainability || buildExplainabilityPayload(
     annotateChunks(finalChunks || []),
     annotateMemories(finalMemories || [])
@@ -41,7 +42,8 @@ async function postProcessNode(state) {
 
   const totalResponseTime = Date.now() - (startTime || Date.now());
 
-  finalizeTrace(sessionId, {
+  // Task 5: Persistent Trace (Async Dual-Write)
+  await finalizeTrace(sessionId, {
     rewrite: rewrittenQuery,
     routerDecision: { intent, selectedRoute, confidence: classification?.confidence },
     chunksRetrieved: (documentResults || []).length,
@@ -49,52 +51,52 @@ async function postProcessNode(state) {
     confidence: confidenceResult.confidence,
     confidenceLevel: confidenceResult.level,
     answer: (state.answer || '').slice(0, 200),
-    compressedContextPreview: (finalChunks || []).slice(0, 2).map(c => c.content?.slice(0, 80)),
-    promptPreview: (state.systemPrompt || '').slice(0, 200)
-  });
+    performance: {
+      totalTime: totalResponseTime,
+      generationTime,
+      verificationTime: verificationDuration
+    },
+    tokenUsage: budgetResult?.tokenUsage
+  }, client);
 
-  recordRequest({
-    retrievalTime: parallelResult?.parallelMs || 0,
-    rerankingTime: state.rerankDuration || 0,
-    compressionTime: state.compressionDuration || 0,
-    memoryTime: parallelResult?.memoryMs || 0,
-    groqLatency: generationTime || 0,
-    totalTime: totalResponseTime,
-    tokenUsage: budgetResult?.tokenUsage,
+  // Task 5 & 11: Persistent Monitoring (Async Dual-Write)
+  await recordRequest({
+    latencies: {
+      total: totalResponseTime,
+      retrieval: parallelResult?.parallelMs || 0,
+      reranking: state.rerankDuration || 0,
+      compression: state.compressionDuration || 0,
+      memory: parallelResult?.memoryMs || 0,
+      groq: generationTime || 0
+    },
+    tokenUsage: budgetResult?.tokenUsage || {},
     confidenceScore: confidenceResult.confidence,
     confidenceLevel: confidenceResult.level,
     intent,
     sessionId,
     isError: false
-  });
+  }, client);
 
   const finalSourcesSet = new Set();
   (finalMemories || []).forEach(m => {
     if (m.type === 'past_message') finalSourcesSet.add('Chat History');
-    else if (m.type === 'summary') finalSourcesSet.add('Summary Memory');
+    else if (m.type === 'summary') finalSourcesSet.add('Summary');
     else finalSourcesSet.add('Memory');
   });
-  (finalChunks || []).forEach(d => finalSourcesSet.add(d.fileName || 'Uploaded Document'));
+  (finalChunks || []).forEach(d => finalSourcesSet.add(d.fileName || 'Uploaded Doc'));
 
   const finalPipeline = {
     intent,
     confidence: classification?.confidence,
     selectedRoute,
-    reason: classification?.reason,
-    shortTermCount: (finalHistory || []).length,
-    memoryCount: (finalMemories || []).length,
-    documentCount: (finalChunks || []).length,
-    memoriesExtracted: (rawFacts || []).length,
-    memoriesSaved: saveResult?.saved || 0,
     retrievalPlan,
     explainability,
-    summaryMemory: { status: 'completed', ...summaryMemoryMeta },
-    performanceMetrics: {
-      totalResponseTime,
-      generationTime,
-      verificationTime: verificationDuration
-    },
-    langGraph: true
+    sourceSummary,
+    performanceMetrics: { totalResponseTime, generationTime },
+    langGraph: true,
+    selectedWorkflow: state.selectedWorkflow,
+    agentExecutions: state.agentExecutions || [],
+    workflowMetadata: state.workflowMetadata || {}
   };
 
   return {

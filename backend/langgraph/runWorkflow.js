@@ -25,6 +25,7 @@ async function runRagWorkflow(ctx) {
     emitEvent,
     message,
     query: message,
+    rewrittenQuery: message,
     sessionId,
     userId,
     traceId,
@@ -46,16 +47,6 @@ async function runRagWorkflow(ctx) {
     };
   }
 
-  // No documents for strict document mode
-  if (result.strictDocumentMode && !result.hasDocs && !result.answer) {
-    return {
-      earlyExit: 'NO_DOCS',
-      classification: result.classification,
-      intent: result.intent,
-      selectedRoute: result.selectedRoute
-    };
-  }
-
   return {
     earlyExit: null,
     answer: result.answer || '',
@@ -71,7 +62,10 @@ async function runRagWorkflow(ctx) {
     pipeline: result.finalPipeline,
     classification: result.classification,
     intent: result.intent,
-    selectedRoute: result.selectedRoute
+    selectedRoute: result.selectedRoute,
+    selectedWorkflow: result.selectedWorkflow,
+    agentExecutions: result.agentExecutions || [],
+    workflowMetadata: result.workflowMetadata || {}
   };
 }
 
