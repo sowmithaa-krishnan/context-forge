@@ -1,23 +1,14 @@
-const { loadMessages } = require('./historyService');
+const { runMemoryPipeline } = require('./memoryPipelineService');
 
-/**
- * Implements persistent Memory Decay logic.
- * Loads history from Weaviate and keeps the latest 20 messages.
- */
-async function applyMemoryDecay(client, sessionId) {
-  // Load full history from Weaviate
-  const fullHistory = await loadMessages(client, sessionId);
-  const memoryBeforeDecay = [...fullHistory];
-  
-  // Requirement: Keep only the most recent 20 messages for context
-  const memoryAfterDecay = fullHistory.slice(-20);
-
-  console.log(`🧠 PERSISTENT MEMORY: Session ${sessionId} reduced from ${memoryBeforeDecay.length} to ${memoryAfterDecay.length}`);
-
-  return {
-    memoryBeforeDecay,
-    memoryAfterDecay
-  };
+/** Backward-compatible wrapper around the 3-layer pipeline */
+async function applyMemoryDecay(client, sessionId, userId, userQuery = '', isGlobalMemory = false) {
+  return runMemoryPipeline(client, {
+    userId,
+    sessionId,
+    query: userQuery,
+    isGlobalMemory,
+    topK: isGlobalMemory ? 10 : 8
+  });
 }
 
-module.exports = { applyMemoryDecay };
+module.exports = { applyMemoryDecay, runMemoryPipeline };

@@ -1,0 +1,22 @@
+[
+  {
+    "query": "What is Retrieval-Augmented Generation?",
+    "expectedFile": "Retrieval-Augmented_Generation_RAG.pdf"
+  },
+  {
+    "query": "Explain hybrid retrieval",
+    "expectedFile": "Retrieval-Augmented_Generation_RAG.pdf"
+  },
+  {
+    "query": "How does RAG improve enterprise search?",
+    "expectedFile": "Retrieval-Augmented_Generation_RAG.pdf"
+  },
+  {
+    "query": "What are the opportunities enabled by RAG architectures?",
+    "expectedFile": "Retrieval-Augmented_Generation_RAG.pdf"
+  },
+  {
+    "query": "What are the limitations of foundation models?",
+    "expectedFile": "Retrieval-Augmented_Generation_RAG.pdf"
+  }
+]

@@ -4,7 +4,7 @@
  * Prepares session context (history + query rewrite) before Router Agent classifies workflow.
  */
 const { BaseAgent } = require('./BaseAgent');
-const { queryRewriteNode } = require('../langchain/nodes/queryRewriteNode');
+const { queryRewriteNode } = require('../langgraph/nodes/queryRewriteNode');
 
 class OrchestratorAgent extends BaseAgent {
   constructor() {

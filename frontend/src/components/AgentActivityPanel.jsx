@@ -1,81 +1,112 @@
 import React from 'react';
-import { Bot, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Cpu, Route, Clock3, CheckCircle2, AlertCircle } from 'lucide-react';
 
-const AGENT_COLORS = {
-  'Orchestrator Agent': 'text-blue-400 border-blue-500/30 bg-blue-500/10',
-  'Router Agent': 'text-cyan-400 border-cyan-500/30 bg-cyan-500/10',
-  'Memory Agent': 'text-purple-400 border-purple-500/30 bg-purple-500/10',
-  'Retrieval Agent': 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
-  'Programming Agent': 'text-orange-400 border-orange-500/30 bg-orange-500/10',
-  'Document Agent': 'text-yellow-400 border-yellow-500/30 bg-yellow-500/10',
-  'General Agent': 'text-gray-400 border-gray-500/30 bg-gray-500/10',
-  'Response Agent': 'text-pink-400 border-pink-500/30 bg-pink-500/10'
+const WORKFLOW_LABELS = {
+  general: 'General',
+  programming: 'Programming',
+  document: 'Document',
+  search: 'Search',
+  memory: 'Memory',
+  reasoning: 'Reasoning',
+  math: 'Math'
 };
 
-export default function AgentActivityPanel({ agentExecutions = [], workflowMetadata, selectedWorkflow }) {
-  const workflow = selectedWorkflow || workflowMetadata?.routerWorkflow;
+const WORKFLOW_COLORS = {
+  general: 'border-slate-500/30 bg-slate-500/10 text-slate-200',
+  programming: 'border-violet-500/30 bg-violet-500/10 text-violet-200',
+  document: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-200',
+  search: 'border-sky-500/30 bg-sky-500/10 text-sky-200',
+  memory: 'border-amber-500/30 bg-amber-500/10 text-amber-200',
+  reasoning: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200',
+  math: 'border-rose-500/30 bg-rose-500/10 text-rose-200'
+};
 
-  if (!agentExecutions?.length && !workflow) {
+export default function AgentActivityPanel({ selectedWorkflow, workflowMetadata, agentExecutions = [] }) {
+  const workflow = selectedWorkflow || workflowMetadata?.routerWorkflow;
+  const reason = workflowMetadata?.routerReason;
+  const method = workflowMetadata?.routerMethod;
+  const applicable = workflowMetadata?.applicableWorkflows || [];
+
+  if (!workflow && agentExecutions.length === 0) {
     return (
-      <div className="text-center py-8 text-gray-600 text-xs">
-        Agent activity appears after a chat message runs through LangGraph.
+      <div className="rounded-3xl border border-dashed border-white/10 bg-white/[0.02] p-4 text-sm text-slate-500">
+        Router Agent activity will appear here after you send a message.
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Bot className="w-4 h-4 text-blue-400" />
-        <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400">Agent Activity</h3>
+    <div className="rounded-3xl border border-white/10 bg-slate-950/70 p-3">
+      <div className="mb-3 flex items-center gap-2">
+        <Route className="h-4 w-4 text-cyan-300" />
+        <p className="text-sm font-semibold text-white">Router & Agent Activity</p>
       </div>
 
       {workflow && (
-        <div className="p-3 rounded-xl border border-cyan-500/20 bg-cyan-500/5">
-          <div className="text-[10px] text-gray-500 uppercase">Selected Workflow</div>
-          <div className="text-lg font-bold text-cyan-300 capitalize">{workflow}</div>
-          {workflowMetadata?.routerReason && (
-            <p className="text-[10px] text-gray-500 mt-1">{workflowMetadata.routerReason}</p>
-          )}
-          {workflowMetadata?.routerMethod && (
-            <span className="inline-block mt-2 text-[9px] px-2 py-0.5 rounded bg-white/5 text-gray-400 uppercase">
-              via {workflowMetadata.routerMethod}
+        <div className="mb-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-slate-500">Selected Workflow</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${WORKFLOW_COLORS[workflow] || WORKFLOW_COLORS.general}`}>
+              {WORKFLOW_LABELS[workflow] || workflow}
             </span>
+            {method && (
+              <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-slate-400">
+                {method}
+              </span>
+            )}
+          </div>
+          {reason && <p className="mt-2 text-sm text-slate-400">{reason}</p>}
+          {applicable.length > 1 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {applicable.map((item) => (
+                <span
+                  key={item}
+                  className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-[0.15em] ${
+                    item === workflow ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-200' : 'border-white/10 bg-white/5 text-slate-500'
+                  }`}
+                >
+                  {WORKFLOW_LABELS[item] || item}
+                </span>
+              ))}
+            </div>
           )}
         </div>
       )}
 
-      <div className="space-y-2 max-h-72 overflow-y-auto custom-scroll">
-        {agentExecutions.map((exec, i) => {
-          const style = AGENT_COLORS[exec.agent] || 'text-gray-300 border-white/10 bg-white/5';
-          const isError = exec.status === 'error';
-          return (
-            <div key={i} className={`p-3 rounded-lg border text-xs ${style}`}>
-              <div className="flex items-center justify-between">
-                <span className="font-semibold">{exec.agent}</span>
-                {isError ? (
-                  <AlertCircle className="w-3 h-3 text-red-400" />
-                ) : (
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                )}
+      {agentExecutions.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-slate-500">Agent Executions</p>
+          {agentExecutions.map((exec, index) => {
+            const isError = exec.status === 'error';
+            return (
+              <div key={`${exec.agent}-${index}`} className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl ${isError ? 'bg-rose-500/15 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}`}>
+                  {isError ? <AlertCircle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Cpu className="h-3.5 w-3.5 text-slate-400" />
+                      <p className="text-sm font-semibold text-white">{exec.agent}</p>
+                    </div>
+                    {exec.durationMs != null && (
+                      <span className="flex items-center gap-1 text-[10px] uppercase tracking-[0.2em] text-slate-500">
+                        <Clock3 className="h-3 w-3" />
+                        {exec.durationMs} ms
+                      </span>
+                    )}
+                  </div>
+                  {exec.role && <p className="mt-0.5 text-[11px] text-slate-500">{exec.role}</p>}
+                  {exec.workflow && (
+                    <p className="mt-1 text-[11px] text-cyan-300">Workflow: {WORKFLOW_LABELS[exec.workflow] || exec.workflow}</p>
+                  )}
+                  {exec.error && <p className="mt-1 text-[11px] text-rose-300">{exec.error}</p>}
+                </div>
               </div>
-              <div className="text-[10px] opacity-70 mt-1">{exec.role}</div>
-              {exec.durationMs != null && (
-                <div className="text-[10px] mt-1 font-mono">{exec.durationMs}ms</div>
-              )}
-              {exec.workflow && (
-                <div className="text-[10px] mt-1">workflow: {exec.workflow}</div>
-              )}
-              {exec.error && <div className="text-[10px] text-red-400 mt-1">{exec.error}</div>}
-            </div>
-          );
-        })}
-        {agentExecutions.length === 0 && (
-          <div className="flex items-center gap-2 text-gray-500 text-xs">
-            <Loader2 className="w-3 h-3 animate-spin" /> Waiting for agent executions...
-          </div>
-        )}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

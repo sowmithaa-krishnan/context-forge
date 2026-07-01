@@ -1,42 +1,36 @@
 const { StateGraph, START, END, MemorySaver } = require('@langchain/langgraph');
 const { GraphState } = require('./state');
-
-const { orchestratorNode } = require('./nodes/agentNodes');
-const { routerAgentNode, routeDecision } = require('./nodes/routerNode');
-const { generalAgentNode } = require('./nodes/generalAgentNode');
-const { searchAgentNode } = require('./nodes/searchAgentNode');
-const { programmingAgentNode } = require('./nodes/programmingAgentNode');
-const { documentAgentNode } = require('./nodes/documentAgentNode');
-const { memoryWorkflowAgentNode } = require('./nodes/memoryWorkflowAgentNode');
-const { reasoningAgentNode } = require('./nodes/reasoningAgentNode');
-const { mathAgentNode } = require('./nodes/mathAgentNode');
-const { rerankerNode } = require('./nodes/rerankerNode');
-const { compressionNode } = require('./nodes/compressionNode');
-const { promptBuilderNode } = require('./nodes/promptBuilderNode');
-const { responseGeneratorNode } = require('./nodes/responseGeneratorNode');
-const { postProcessNode } = require('./nodes/postProcessNode');
-
-const { getRetrievalGraph } = require('./subgraphs/retrievalGraph');
-const { getVerificationGraph } = require('./subgraphs/verificationGraph');
-const { getAttributionGraph } = require('./subgraphs/attributionGraph');
+const {
+  intentRouter,
+  memoryAgent,
+  conversationAgent,
+  documentRetrieval,
+  vectorSearch,
+  reranker,
+  toolAgent,
+  promptBuilder,
+  llmGeneration,
+  postProcessor,
+  saveResponseNode,
+  storeMemoryNode
+} = require('./dynamicNodes');
 
 function routeAfterIntent(state) {
-  return routeDecision(state);
+  const intent = state.intent;
+  
+  if (intent === 'tool_call') return 'toolAgent';
+  if (['document_qa', 'coding'].includes(intent) && state.hasDocs) return 'documentRetrieval';
+  if (['memory', 'summarize'].includes(intent)) return 'memoryAgent';
+  
+  return 'conversationAgent'; // default standard loop
 }
 
 function routeAfterRetrieval(state) {
-  const shouldUseRetrieval = state.selectedWorkflow === 'document' ||
-    state.intent === 'DOCUMENT_QUESTION' ||
-    state.intent === 'DOCUMENT';
-  const hasDocumentChunks = (state.documentResults || state.finalChunks || []).length > 0;
-  if (!shouldUseRetrieval) return 'contextBuilder';
-  if (!hasDocumentChunks) return 'contextBuilder';
-  return 'reranker';
+  return state.hasDocs ? 'vectorSearch' : 'conversationAgent';
 }
 
-function routeAfterMemoryAgent(state) {
-  if ((state.memoryResults || []).length > 0) return 'reranker';
-  return 'contextBuilder';
+function routeAfterVectorSearch(state) {
+  return state.documentResults?.length > 0 ? 'reranker' : 'conversationAgent';
 }
 
 let compiledGraph = null;
@@ -47,60 +41,59 @@ function getCompiledWorkflow() {
   const checkpointer = new MemorySaver();
 
   const workflow = new StateGraph(GraphState)
-    .addNode('orchestrator', orchestratorNode)
-    .addNode('routerAgent', routerAgentNode)
-    .addNode('generalAgent', generalAgentNode)
-    .addNode('programmingAgent', programmingAgentNode)
-    .addNode('documentAgent', documentAgentNode)
-    .addNode('searchAgent', searchAgentNode)
-    .addNode('memoryAgent', memoryWorkflowAgentNode)
-    .addNode('reasoningAgent', reasoningAgentNode)
-    .addNode('mathAgent', mathAgentNode)
-    .addNode('contextBuilder', promptBuilderNode)
-    .addNode('retrievalSubgraph', getRetrievalGraph())
-    .addNode('reranker', rerankerNode)
-    .addNode('compression', compressionNode)
-    .addNode('responseGenerator', responseGeneratorNode)
-    .addNode('verificationSubgraph', getVerificationGraph())
-    .addNode('attributionSubgraph', getAttributionGraph())
-    .addNode('postProcess', postProcessNode)
+    .addNode('intentRouter', intentRouter)
+    .addNode('memoryAgent', memoryAgent)
+    .addNode('conversationAgent', conversationAgent)
+    .addNode('documentRetrieval', documentRetrieval)
+    .addNode('vectorSearch', vectorSearch)
+    .addNode('reranker', reranker)
+    .addNode('toolAgent', toolAgent)
+    .addNode('promptBuilder', promptBuilder)
+    .addNode('llmGeneration', llmGeneration)
+    .addNode('postProcessor', postProcessor)
+    .addNode('saveResponseNode', saveResponseNode)
+    .addNode('storeMemoryNode', storeMemoryNode)
 
-    .addEdge(START, 'orchestrator')
-    .addEdge('orchestrator', 'routerAgent')
-    .addConditionalEdges('routerAgent', routeAfterIntent, {
-      general: 'generalAgent',
-      programming: 'programmingAgent',
-      document: 'documentAgent',
-      search: 'searchAgent',
-      memory: 'memoryAgent',
-      reasoning: 'reasoningAgent',
-      math: 'mathAgent'
+    .addEdge(START, 'intentRouter')
+    
+    // Dynamic Routing Branch
+    .addConditionalEdges('intentRouter', routeAfterIntent, {
+      toolAgent: 'toolAgent',
+      documentRetrieval: 'documentRetrieval',
+      memoryAgent: 'memoryAgent',
+      conversationAgent: 'conversationAgent'
     })
-    .addEdge('generalAgent', 'contextBuilder')
-    .addEdge('programmingAgent', 'contextBuilder')
-    .addEdge('documentAgent', 'retrievalSubgraph')
-    .addEdge('searchAgent', 'contextBuilder')
-    .addConditionalEdges('memoryAgent', routeAfterMemoryAgent, {
+
+    // Converge tools and memory back to conversation agent (which loads history before generating)
+    .addEdge('toolAgent', 'conversationAgent')
+    .addEdge('memoryAgent', 'conversationAgent')
+    
+    // Document retrieval branch
+    .addConditionalEdges('documentRetrieval', routeAfterRetrieval, {
+      vectorSearch: 'vectorSearch',
+      conversationAgent: 'conversationAgent'
+    })
+    
+    .addConditionalEdges('vectorSearch', routeAfterVectorSearch, {
       reranker: 'reranker',
-      contextBuilder: 'contextBuilder'
+      conversationAgent: 'conversationAgent'
     })
-    .addEdge('reasoningAgent', 'contextBuilder')
-    .addEdge('mathAgent', 'contextBuilder')
-    .addConditionalEdges('retrievalSubgraph', routeAfterRetrieval, {
-      contextBuilder: 'contextBuilder',
-      reranker: 'reranker'
-    })
-    .addEdge('reranker', 'compression')
-    .addEdge('compression', 'contextBuilder')
-    .addEdge('contextBuilder', 'responseGenerator')
-    .addEdge('responseGenerator', 'verificationSubgraph')
-    .addEdge('verificationSubgraph', 'attributionSubgraph')
-    .addEdge('attributionSubgraph', 'postProcess')
-    .addEdge('postProcess', END);
+    
+    .addEdge('reranker', 'conversationAgent')
+
+    // After history is loaded, build prompt
+    .addEdge('conversationAgent', 'promptBuilder')
+    
+    // Linear tail
+    .addEdge('promptBuilder', 'llmGeneration')
+    .addEdge('llmGeneration', 'postProcessor')
+    .addEdge('postProcessor', 'saveResponseNode')
+    .addEdge('saveResponseNode', 'storeMemoryNode')
+    .addEdge('storeMemoryNode', END);
 
   compiledGraph = workflow.compile({ checkpointer });
-  console.log('✅ LangGraph multi-agent workflow compiled');
+  console.log('✅ Dynamic Conditional LangGraph Workflow compiled');
   return compiledGraph;
 }
 
-module.exports = { getCompiledWorkflow, routeAfterRetrieval, routeAfterMemoryAgent };
+module.exports = { getCompiledWorkflow };

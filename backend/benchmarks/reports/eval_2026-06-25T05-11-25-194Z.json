@@ -1,0 +1,341 @@
+{
+  "summary": {
+    "hitRate": "0.0%",
+    "mrr": "0.000",
+    "precision@5": "0.0%",
+    "recall@5": "0.0%",
+    "ndcg@5": "0.000",
+    "contextPrecision": "0.0%",
+    "contextRecall": "0.0%"
+  },
+  "metrics": {
+    "totalQueries": 5,
+    "hitRate": 0,
+    "mrr": 0,
+    "precisionAtK": 0,
+    "recallAtK": 0,
+    "ndcgAtK": 0,
+    "contextPrecision": 0,
+    "contextRecall": 0,
+    "k": 5
+  },
+  "details": [
+    {
+      "query": "What is Retrieval-Augmented Generation?",
+      "expectedFile": "Retrieval-Augmented_Generation_RAG.pdf",
+      "retrievedFiles": [
+        "specifications.txt",
+        "sample material.pdf",
+        "sample material.pdf",
+        "sample material.pdf",
+        "sample material.pdf",
+        "sample material.pdf",
+        "Grandma's Bag of Stories by Sudha Murthy.pdf",
+        "groceez-IEEE.pdf",
+        "groceez-IEEE.pdf"
+      ],
+      "retrievedIds": [
+        "specifications.txt",
+        "sample material.pdf",
+        "sample material.pdf",
+        "sample material.pdf",
+        "sample material.pdf",
+        "sample material.pdf",
+        "Grandma's Bag of Stories by Sudha Murthy.pdf",
+        "groceez-IEEE.pdf",
+        "groceez-IEEE.pdf"
+      ],
+      "relevantIds": [
+        "Retrieval-Augmented_Generation_RAG.pdf"
+      ],
+      "matchFound": false,
+      "firstRelevantRank": 0,
+      "totalRetrieved": 9,
+      "durationMs": 407,
+      "error": null
+    },
+    {
+      "query": "Explain hybrid retrieval",
+      "expectedFile": "Retrieval-Augmented_Generation_RAG.pdf",
+      "retrievedFiles": [
+        "specifications.txt",
+        "specifications.txt",
+        "sample material.pdf",
+        "sample material.pdf",
+        "sample material.pdf",
+        "sample material.pdf",
+        "groceez-IEEE.pdf",
+        "groceez-IEEE.pdf",
+        "Grandma's Bag of Stories by Sudha Murthy.pdf"
+      ],
+      "retrievedIds": [
+        "specifications.txt",
+        "specifications.txt",
+        "sample material.pdf",
+        "sample material.pdf",
+        "sample material.pdf",
+        "sample material.pdf",
+        "groceez-IEEE.pdf",
+        "groceez-IEEE.pdf",
+        "Grandma's Bag of Stories by Sudha Murthy.pdf"
+      ],
+      "relevantIds": [
+        "Retrieval-Augmented_Generation_RAG.pdf"
+      ],
+      "matchFound": false,
+      "firstRelevantRank": 0,
+      "totalRetrieved": 9,
+      "durationMs": 397,
+      "error": null
+    },
+    {
+      "query": "How does RAG improve enterprise search?",
+      "expectedFile": "Retrieval-Augmented_Generation_RAG.pdf",
+      "retrievedFiles": [
+        "specifications.txt",
+        "specifications.txt",
+        "sample material.pdf",
+        "groceez-IEEE.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "gemini-for-google-workspace-prompting-guide-101.pdf",
+        "gemini-for-google-workspace-prompting-guide-101.pdf",
+        "gemini-for-google-workspace-prompting-guide-101.pdf",
+        "conference_paper draft reference.pdf",
+        "gemini-for-google-workspace-prompting-guide-101.pdf",
+        "gemini-for-google-workspace-prompting-guide-101.pdf",
+        "gemini-for-google-workspace-prompting-guide-101.pdf"
+      ],
+      "retrievedIds": [
+        "specifications.txt",
+        "specifications.txt",
+        "sample material.pdf",
+        "groceez-IEEE.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "gemini-for-google-workspace-prompting-guide-101.pdf",
+        "gemini-for-google-workspace-prompting-guide-101.pdf",
+        "gemini-for-google-workspace-prompting-guide-101.pdf",
+        "conference_paper draft reference.pdf",
+        "gemini-for-google-workspace-prompting-guide-101.pdf",
+        "gemini-for-google-workspace-prompting-guide-101.pdf",
+        "gemini-for-google-workspace-prompting-guide-101.pdf"
+      ],
+      "relevantIds": [
+        "Retrieval-Augmented_Generation_RAG.pdf"
+      ],
+      "matchFound": false,
+      "firstRelevantRank": 0,
+      "totalRetrieved": 12,
+      "durationMs": 402,
+      "error": null
+    },
+    {
+      "query": "What are the opportunities enabled by RAG architectures?",
+      "expectedFile": "Retrieval-Augmented_Generation_RAG.pdf",
+      "retrievedFiles": [
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf"
+      ],
+      "retrievedIds": [
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf"
+      ],
+      "relevantIds": [
+        "Retrieval-Augmented_Generation_RAG.pdf"
+      ],
+      "matchFound": false,
+      "firstRelevantRank": 0,
+      "totalRetrieved": 15,
+      "durationMs": 320,
+      "error": null
+    },
+    {
+      "query": "What are the limitations of foundation models?",
+      "expectedFile": "Retrieval-Augmented_Generation_RAG.pdf",
+      "retrievedFiles": [
+        "sample material.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf"
+      ],
+      "retrievedIds": [
+        "sample material.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf",
+        "History-of-Early-India-From-the-Origins-to-AD-1300_Thapar.pdf"
+      ],
+      "relevantIds": [
+        "Retrieval-Augmented_Generation_RAG.pdf"
+      ],
+      "matchFound": false,
+      "firstRelevantRank": 0,
+      "totalRetrieved": 14,
+      "durationMs": 319,
+      "error": null
+    }
+  ],
+  "generatedAt": "2026-06-25T05:11:25.190Z",
+  "perQuery": [
+    {
+      "query": "What is Retrieval-Augmented Generation?",
+      "mrr": 0,
+      "ndcg": 0,
+      "precision": 0,
+      "recall": 0,
+      "contextPrecision": 0,
+      "contextRecall": 0,
+      "matchFound": false,
+      "firstRelevantRank": 0,
+      "durationMs": 407,
+      "error": null,
+      "visualization": {
+        "rank": 0,
+        "retrievedCount": 9,
+        "scores": {
+          "mrr": 0,
+          "pAtK": 0,
+          "rAtK": 0
+        }
+      }
+    },
+    {
+      "query": "Explain hybrid retrieval",
+      "mrr": 0,
+      "ndcg": 0,
+      "precision": 0,
+      "recall": 0,
+      "contextPrecision": 0,
+      "contextRecall": 0,
+      "matchFound": false,
+      "firstRelevantRank": 0,
+      "durationMs": 397,
+      "error": null,
+      "visualization": {
+        "rank": 0,
+        "retrievedCount": 9,
+        "scores": {
+          "mrr": 0,
+          "pAtK": 0,
+          "rAtK": 0
+        }
+      }
+    },
+    {
+      "query": "How does RAG improve enterprise search?",
+      "mrr": 0,
+      "ndcg": 0,
+      "precision": 0,
+      "recall": 0,
+      "contextPrecision": 0,
+      "contextRecall": 0,
+      "matchFound": false,
+      "firstRelevantRank": 0,
+      "durationMs": 402,
+      "error": null,
+      "visualization": {
+        "rank": 0,
+        "retrievedCount": 12,
+        "scores": {
+          "mrr": 0,
+          "pAtK": 0,
+          "rAtK": 0
+        }
+      }
+    },
+    {
+      "query": "What are the opportunities enabled by RAG architectures?",
+      "mrr": 0,
+      "ndcg": 0,
+      "precision": 0,
+      "recall": 0,
+      "contextPrecision": 0,
+      "contextRecall": 0,
+      "matchFound": false,
+      "firstRelevantRank": 0,
+      "durationMs": 320,
+      "error": null,
+      "visualization": {
+        "rank": 0,
+        "retrievedCount": 15,
+        "scores": {
+          "mrr": 0,
+          "pAtK": 0,
+          "rAtK": 0
+        }
+      }
+    },
+    {
+      "query": "What are the limitations of foundation models?",
+      "mrr": 0,
+      "ndcg": 0,
+      "precision": 0,
+      "recall": 0,
+      "contextPrecision": 0,
+      "contextRecall": 0,
+      "matchFound": false,
+      "firstRelevantRank": 0,
+      "durationMs": 319,
+      "error": null,
+      "visualization": {
+        "rank": 0,
+        "retrievedCount": 14,
+        "scores": {
+          "mrr": 0,
+          "pAtK": 0,
+          "rAtK": 0
+        }
+      }
+    }
+  ],
+  "options": {
+    "k": 5,
+    "retrievalMode": "hybrid",
+    "topK": 15
+  },
+  "totalDurationMs": 1845
+}
